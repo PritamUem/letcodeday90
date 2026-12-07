@@ -1,0 +1,65 @@
+ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int q;
+    if (!(cin >> q)) {
+        return 0;
+    }
+
+    priority_queue<Entry, vector<Entry>, greater<Entry>> pq;
+    unordered_map<long long, long long> cur_fuel;
+    unordered_map<long long, int> cur_version;
+    unordered_map<long long, bool> active;
+
+    int next_version = 1;
+
+    for (int i = 0; i < q; ++i) {
+        string cmd;
+        cin >> cmd;
+
+        if (cmd == "ARRIVE") {
+            long long r, f;
+            cin >> r >> f;
+            int ver = next_version++;
+            cur_fuel[r] = f;
+            cur_version[r] = ver;
+            active[r] = true;
+            pq.push({f, r, ver});
+        } else if (cmd == "REFUEL") {
+            long long r, a;
+            cin >> r >> a;
+            long long updated = cur_fuel[r] + a;
+            int ver = cur_version[r];
+            cur_fuel[r] = updated;
+            pq.push({updated, r, ver});
+        } else if (cmd == "DIVERT") {
+            long long r;
+            cin >> r;
+            active[r] = false;
+        } else if (cmd == "LAND") {
+            bool cleared = false;
+            while (!pq.empty()) {
+                Entry top = pq.top();
+                pq.pop();
+
+                auto it_active = active.find(top.reg);
+                auto it_ver = cur_version.find(top.reg);
+                auto it_fuel = cur_fuel.find(top.reg);
+
+                if (it_active != active.end() && it_active->second &&
+                    it_ver != cur_version.end() && it_ver->second == top.version &&
+                    it_fuel != cur_fuel.end() && it_fuel->second == top.fuel) {
+                    active[top.reg] = false;
+                    cout << top.reg << " " << top.fuel << "\n";
+                    cleared = true;
+                    break;
+                }
+            }
+            if (!cleared) {
+                cout << "NONE\n";
+            }
+        }
+    }
+
+    return 0;
+}
