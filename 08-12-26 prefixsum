@@ -1,0 +1,41 @@
+# LeetCode 2256: Minimum Average Difference — Revision Notes
+
+## 1. Core Idea & Intuition
+Split the array `nums` (length `n`) at every index `i` (`0` to `n - 1`) into a **Left** part (`0` to `i`) and a **Right** part (`i + 1` to `n - 1`). Find the **smallest index `i`** where the absolute difference between their integer-rounded averages is minimum.
+
+* **Why not Brute Force?** Recomputing left and right sums inside the loop takes **$O(n^2)$**. Since $n \le 10^5$, $n^2 \approx 10^{10}$ operations (exceeding the $\approx 10^8$ limit), causing **TLE (Time Limit Exceeded)**.
+* **Optimal Trick ($O(n)$):** Compute `Total Sum` once upfront. As `i` moves forward, maintain a running `Left Sum` and get `Right Sum` in $O(1)$ via subtraction.
+
+---
+
+## 2. Step-by-Step Formulas
+At any index `i`:
+
+* **Left Side (`0` to `i`):**
+  * `Left Sum` = running sum of elements up to `i`
+  * `Left Count` = `i + 1`
+  * `Left Average` = `Left Sum / (i + 1)` *(integer division / rounded down)*
+* **Right Side (`i + 1` to `n - 1`):**
+  * `Right Sum` = `Total Sum - Left Sum`
+  * `Right Count` = `n - i - 1`
+  * `Right Average` = `Right Sum / (n - i - 1)` *(if `Right Count > 0`, else `0`)*
+* **Absolute Difference:**
+  * `Abs Diff` = `|Left Average - Right Average|`
+
+---
+
+## 3. Quick Dry Run (`nums = [2, 5, 3, 9, 5, 3]`, `n = 6`, `Total Sum = 27`)
+Testing split at **`i = 3`**:
+* **Left (`[2, 5, 3, 9]`):** `Left Sum = 19`, `Left Count = 3 + 1 = 4` $\rightarrow$ `Left Average = 19 / 4 = 4`
+* **Right (`[5, 3]`):** `Right Sum = 27 - 19 = 8`, `Right Count = 6 - 3 - 1 = 2` $\rightarrow$ `Right Average = 8 / 2 = 4`
+* **Difference:** `|4 - 4| = 0` *(minimum possible)*
+
+---
+
+## 4. Key Traps to Remember When Coding
+1. **Last Index Edge Case (`i = n - 1`):** The right subarray is empty (`Right Count = 0`). Explicitly set `Right Average = 0` to avoid a division-by-zero crash.
+2. **Integer Overflow (`long` vs `int`):** With $n \le 10^5$ and `nums[i] <= 10^5`, the sum can reach **$10^{10}$**, overflowing a 32-bit `int` ($\approx 2.14 \times 10^9$). Use `long` (or `long long`) for `Total Sum` and `Left Sum`.
+3. **Complexity:** **$O(n)$ Time** (two linear passes) | **$O(1)$ Space** (no extra prefix array needed).
+
+
+
